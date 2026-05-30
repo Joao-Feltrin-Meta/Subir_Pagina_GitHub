@@ -1,0 +1,157 @@
+
+<style>
+  .wrap { font-family: var(--font-sans); padding: 1rem 0; }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 0; cursor: pointer; }
+  .step-left { display: flex; flex-direction: column; align-items: center; width: 40px; flex-shrink: 0; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; border: 1.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); transition: all .2s; }
+  .step.active .step-num { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+  .step.done .step-num { background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-border-success); }
+  .step-line { width: 1.5px; flex: 1; min-height: 12px; background: var(--color-border-tertiary); margin: 3px 0; }
+  .step:last-child .step-line { display: none; }
+  .step-body { padding: 0 0 24px 14px; flex: 1; }
+  .step-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; line-height: 1.3; }
+  .step-content { display: none; flex-direction: column; gap: 8px; }
+  .step.active .step-content { display: flex; }
+  .step-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+  .step-img { border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); overflow: hidden; background: var(--color-background-secondary); padding: 12px 14px; }
+  .step-img-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 6px; font-style: italic; }
+  .code-block { background: var(--color-background-tertiary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 10px 13px; font-size: 12px; font-family: var(--font-mono); color: var(--color-text-primary); line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+  .highlight { color: var(--color-text-info); font-weight: 500; }
+  .note { background: var(--color-background-warning); border: 0.5px solid var(--color-border-warning); border-radius: 6px; padding: 8px 12px; font-size: 12px; color: var(--color-text-warning); line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-next { padding: 7px 18px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-info); background: var(--color-background-info); color: var(--color-text-info); font-family: var(--font-sans); transition: opacity .15s; }
+  .btn-next:hover { opacity: .75; }
+  .btn-prev { padding: 7px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); font-family: var(--font-sans); transition: opacity .15s; }
+  .btn-prev:hover { opacity: .75; }
+  .progress-bar { height: 3px; background: var(--color-border-tertiary); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--color-text-info); border-radius: 2px; transition: width .3s ease; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-family: var(--font-mono); }
+  .p-blue { background: var(--color-background-info); color: var(--color-text-info); }
+  .p-green { background: var(--color-background-success); color: var(--color-text-success); }
+  .mock-ui { border-radius: 6px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); padding: 10px 12px; font-size: 12px; }
+  .mock-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .mock-row:last-child { border-bottom: none; }
+  .mock-icon { width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0; }
+  .mock-label { color: var(--color-text-secondary); flex: 1; }
+  .mock-badge { font-size: 10px; font-family: var(--font-mono); padding: 1px 6px; border-radius: 8px; }
+</style>
+
+<div class="wrap">
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:14%"></div></div>
+  <div class="steps" id="steps-container"></div>
+</div>
+
+<script>
+const steps = [
+  {
+    title: "Crie uma conta no GitHub (se ainda não tiver)",
+    content: `
+      <p class="step-text">Acesse <span class="highlight">github.com</span> e crie uma conta gratuita. Se já tiver conta, pule para o próximo passo.</p>
+      <div class="note">A conta gratuita já permite usar o GitHub Pages sem custo.</div>
+    `
+  },
+  {
+    title: "Crie um novo repositório",
+    content: `
+      <p class="step-text">Após entrar no GitHub, clique no botão verde <span class="highlight">New</span> no canto superior esquerdo.</p>
+      <div class="mock-ui">
+        <div class="mock-row"><div class="mock-icon" style="background:var(--color-background-success)"></div><span class="mock-label">Repository name</span><span class="mock-badge p-blue">squad-atom</span></div>
+        <div class="mock-row"><div class="mock-icon" style="background:var(--color-border-tertiary)"></div><span class="mock-label">Visibility</span><span class="mock-badge p-green">Public ✓</span></div>
+        <div class="mock-row"><div class="mock-icon" style="background:var(--color-border-tertiary)"></div><span class="mock-label">Add a README file</span><span style="font-size:11px;color:var(--color-text-tertiary)">opcional</span></div>
+      </div>
+      <div class="note">O repositório precisa ser <strong>Public</strong> para o GitHub Pages funcionar na conta gratuita.</div>
+    `
+  },
+  {
+    title: "Faça upload do arquivo HTML",
+    content: `
+      <p class="step-text">Dentro do repositório recém-criado, clique em <span class="highlight">Add file → Upload files</span>.</p>
+      <p class="step-text">Arraste o arquivo que baixou do Claude ou clique para selecionar. Antes de confirmar, <strong>renomeie para:</strong></p>
+      <div class="code-block">index.html</div>
+      <p class="step-text">Depois role a página para baixo, escreva uma mensagem de commit (ex: "dashboard inicial") e clique em <span class="highlight">Commit changes</span>.</p>
+    `
+  },
+  {
+    title: "Ative o GitHub Pages",
+    content: `
+      <p class="step-text">Ainda dentro do repositório, clique em <span class="highlight">Settings</span> (ícone de engrenagem) no menu superior.</p>
+      <p class="step-text">No menu lateral esquerdo, clique em <span class="highlight">Pages</span>.</p>
+      <div class="mock-ui">
+        <div class="mock-row"><span class="mock-label" style="color:var(--color-text-primary)">Source</span><span class="mock-badge p-blue">Deploy from a branch</span></div>
+        <div class="mock-row"><span class="mock-label" style="color:var(--color-text-primary)">Branch</span><span class="mock-badge p-green">main &nbsp;/&nbsp; (root)</span></div>
+      </div>
+      <p class="step-text">Selecione <span class="highlight">main</span> como branch e <span class="highlight">/ (root)</span> como pasta. Clique em <span class="highlight">Save</span>.</p>
+    `
+  },
+  {
+    title: "Aguarde e acesse o link",
+    content: `
+      <p class="step-text">O GitHub leva de <span class="highlight">1 a 3 minutos</span> para publicar. Após salvar, atualize a página de Settings → Pages e o link aparecerá no topo:</p>
+      <div class="code-block"><span class="highlight">https://</span>seu-usuario<span class="highlight">.github.io/</span>squad-atom</div>
+      <p class="step-text">Esse é o link que você compartilha na apresentação — funciona em qualquer navegador, sem login.</p>
+      <div class="note">Se aparecer erro 404 nos primeiros minutos, é normal. Aguarde e recarregue.</div>
+    `
+  },
+  {
+    title: "Para atualizar o dashboard no futuro",
+    content: `
+      <p class="step-text">Toda vez que quiser atualizar os dados via código, é só repetir o upload:</p>
+      <div class="code-block">Repositório → Add file → Upload files
+→ selecione o index.html novo
+→ marque "Replace existing file"
+→ Commit changes</div>
+      <p class="step-text">O site atualiza automaticamente em 1–2 minutos. Lembrando que você também pode atualizar tudo diretamente no site via <span class="highlight">⚙ Admin</span>, sem precisar mexer no GitHub.</p>
+      <div class="note">Senha padrão do painel admin: <span style="font-family:var(--font-mono)">atom2025</span> — troque no arquivo antes de publicar se quiser mais segurança.</div>
+    `
+  },
+  {
+    title: "Pronto — Squad Atom no ar",
+    content: `
+      <p class="step-text">Seu dashboard está publicado, acessível por qualquer pessoa com o link, sem login, e atualizável a qualquer hora.</p>
+      <div class="mock-ui" style="text-align:center;padding:16px">
+        <div style="font-size:22px;margin-bottom:6px">⚛</div>
+        <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Squad Atom</div>
+        <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:3px">github.io · online · público</div>
+      </div>
+    `
+  }
+];
+
+let current = 0;
+
+function render() {
+  const container = document.getElementById('steps-container');
+  container.innerHTML = '';
+  steps.forEach((s, i) => {
+    const cls = i < current ? 'done' : i === current ? 'active' : '';
+    const numContent = i < current ? '✓' : i + 1;
+    const div = document.createElement('div');
+    div.className = `step ${cls}`;
+    div.innerHTML = `
+      <div class="step-left">
+        <div class="step-num">${numContent}</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">${s.title}</div>
+        <div class="step-content">
+          ${s.content}
+          <div class="btn-row">
+            ${i > 0 ? `<button class="btn-prev" onclick="go(${i-1})">← Voltar</button>` : ''}
+            ${i < steps.length - 1 ? `<button class="btn-next" onclick="go(${i+1})">Próximo →</button>` : '<span style="font-size:12px;color:var(--color-text-success);padding:7px 0">✓ Concluído!</span>'}
+          </div>
+        </div>
+      </div>`;
+    if (cls !== 'active') {
+      div.querySelector('.step-title').style.cursor = 'pointer';
+      div.querySelector('.step-title').onclick = () => go(i);
+    }
+    container.appendChild(div);
+  });
+  document.getElementById('prog').style.width = Math.round(((current + 1) / steps.length) * 100) + '%';
+}
+
+function go(i) { current = i; render(); }
+render();
+</script>
